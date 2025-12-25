@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Studies by Region Map with Labels</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+        #map { height: 600px; width: 100%; }
+        .label {
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 3px;
+            padding: 2px 6px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div id="map"></div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        // Initialize the map
+        var map = L.map('map').setView([20, 0], 2);
+
+        // Add OpenStreetMap tile layer
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+        }).addTo(map);
+
+        // GeoJSON data
+        var geojsonData = {
+            type: "FeatureCollection",
+            features: [
+                { type: "Feature", properties: { region: "Africa", studies: 9 }, geometry: { type: "Point", coordinates: [15, 5] } },
+                { type: "Feature", properties: { region: "Asia", studies: 11 }, geometry: { type: "Point", coordinates: [100, 25] } },
+                { type: "Feature", properties: { region: "Europe", studies: 17 }, geometry: { type: "Point", coordinates: [10, 50] } },
+                { type: "Feature", properties: { region: "North America", studies: 15 }, geometry: { type: "Point", coordinates: [-100, 40] } },
+                { type: "Feature", properties: { region: "South America", studies: 6 }, geometry: { type: "Point", coordinates: [-60, -15] } }
+            ]
+        };
+
+        // Define color function based on number of studies
+        function getColor(d) {
+            return d > 15 ? '#FF5733' :
+                   d > 10  ? '#FFC107' :
+                   d > 5  ? '#4CAF50' :
+                            '#2196F3';
+        }
+
+        // Style function for markers
+        function style(feature) {
+            return {
+                radius: feature.properties.studies * 2,
+                fillColor: getColor(feature.properties.studies),
+                color: "#000",
+                weight: 1,
+                opacity: 1,
+                fillOpacity: 0.8
+            };
+        }
+
+        // Add GeoJSON layer with labels
+        L.geoJSON(geojsonData, {
+            pointToLayer: function (feature, latlng) {
+                var marker = L.circleMarker(latlng, style(feature));
+                // Add label
+                var label = L.marker(latlng, {
+                    icon: L.divIcon({
+                        className: 'label',
+                        html: feature.properties.studies,
+                        iconSize: [20, 20]
+                    })
+                }).addTo(map);
+                return marker;
+            },
+            onEachFeature: function (feature, layer) {
+                layer.bindPopup("<b>" + feature.properties.region + "</b><br>Studies: " + feature.properties.studies);
+            }
+        }).addTo(map);
+    </script>
+</body>
+</html>
